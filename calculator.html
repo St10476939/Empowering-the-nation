@@ -1,0 +1,105 @@
+ <!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Calculate Fees — Empowering the Nation</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    :root { --green: #2e8b57; }
+    .calc-box {max-width:520px;margin:18px auto;padding:14px;background:#fff;border-radius:8px;border:1px solid #eee}
+    input[type=text], input[type=email]{width:100%;padding:8px;border-radius:6px;border:1px solid #ddd;margin:8px 0}
+    .courses-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    .course-check{padding:8px;border-radius:6px;background:#fafafa;border:1px solid #f0f0f0}
+    .result{background:#f7fff7;border-left:6px solid var(--green);padding:10px;margin-top:12px;border-radius:6px}
+    .btn {margin-top:10px;padding:8px 14px;border:none;background:var(--green);color:#fff;border-radius:6px;cursor:pointer;}
+    .btn:hover {background:#256b45;}
+  </style>
+</head>
+<body>
+  <div class="site">
+    <div class="header"><div class="brand">Empowering the Nation</div></div>
+    <div class="topnav">
+      <a href="signup.html">Sign Up</a>
+      <a href="index.html">Home</a>
+      <a href="sixmonth.html">6-Month Courses</a>
+      <a href="sixweek.html">6-Week Courses</a>
+      <a href="calculator.html">Calculate Fees</a>
+    </div>
+
+    <div class="calc-box">
+      <h2 style="color:var(--green)">Calculate Total Fees</h2>
+      <p class="small-note">Choose one or more courses. Discounts: 2 courses=5%, 3=10%, >3=15%. VAT is 15%.</p>
+
+      <label>Name</label><input type="text" id="cName" placeholder="Your name">
+      <label>Email</label><input type="email" id="cEmail" placeholder="Your email">
+
+      <div style="margin-top:8px">
+        <div class="courses-grid">
+          <label class="course-check"><input type="checkbox" data-fee="1500" value="First Aid"> First Aid (R1500)</label>
+          <label class="course-check"><input type="checkbox" data-fee="1500" value="Sewing"> Sewing (R1500)</label>
+          <label class="course-check"><input type="checkbox" data-fee="1500" value="Landscaping"> Landscaping (R1500)</label>
+          <label class="course-check"><input type="checkbox" data-fee="1500" value="Life Skills"> Life Skills (R1500)</label>
+
+          <label class="course-check"><input type="checkbox" data-fee="750" value="Child Minding"> Child Minding (R750)</label>
+          <label class="course-check"><input type="checkbox" data-fee="750" value="Cooking"> Cooking (R750)</label>
+          <label class="course-check"><input type="checkbox" data-fee="750" value="Garden Maintenance"> Garden Maintenance (R750)</label>
+        </div>
+      </div>
+
+      <button class="btn" onclick="calc()">Calculate</button>
+
+      <div id="out" style="display:none" class="result" aria-live="polite"></div>
+    </div>
+  </div>
+
+  <script>
+    function calc(){
+      const name = document.getElementById('cName').value.trim();
+      const email = document.getElementById('cEmail').value.trim();
+      const checks = Array.from(document.querySelectorAll('.course-check input:checked'));
+      const out = document.getElementById('out');
+
+      if(!name || !email){ alert('Please enter name and email'); return; }
+      if(checks.length === 0){ alert('Please select at least one course'); return; }
+
+      // compute in cents (avoid float issues)
+      let subtotalCents = 0;
+      const selected = checks.map(ch => {
+        const fee = Math.round(Number(ch.dataset.fee) * 100);
+        subtotalCents += fee;
+        return {title: ch.value, feeCents: fee};
+      });
+
+      let discount = 0;
+      if(selected.length === 2) discount = 5;
+      else if(selected.length === 3) discount = 10;
+      else if(selected.length > 3) discount = 15;
+
+      const discountCents = Math.round(subtotalCents * discount / 100);
+      const afterDiscountCents = subtotalCents - discountCents;
+      const vatCents = Math.round(afterDiscountCents * 15 / 100);
+      const totalCents = afterDiscountCents + vatCents;
+
+      function rf(c){ return 'R' + (c/100).toFixed(2); }
+
+      out.style.display = 'block';
+      out.innerHTML = '<strong>Quote:</strong><br>'
+        + 'Customer: ' + escapeHtml(name) + ' • ' + escapeHtml(email) + '<br>'
+        + 'Selected: ' + selected.map(s => s.title).join(', ') + '<br>'
+        + 'Subtotal: <b>' + rf(subtotalCents) + '</b><br>'
+        + 'Discount (' + discount + '%): -' + rf(discountCents) + '<br>'
+        + 'After discount: ' + rf(afterDiscountCents) + '<br>'
+        + 'VAT (15%): ' + rf(vatCents) + '<br>'
+        + '<div style="margin-top:6px;font-weight:700">Total quoted amount: ' + rf(totalCents) + '</div>'
+        + '<div style="font-size:12px;margin-top:6px;color:#666">(This is a quote only — not a formal invoice)</div>';
+    }
+
+    function escapeHtml(s){
+      return String(s).replace(/[&<>"']/g, function(c){
+        return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;', "'":'&#39;'}[c];
+      });
+    }
+  </script>
+</body>
+</html>
